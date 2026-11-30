@@ -1,0 +1,960 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplica DUA - Juego Inclusivo de Tablas de Multiplicar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos claros y accesibles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Lexend (diseñada para alta legibilidad) e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables CSS dinámicas para Accesibilidad (DUA) */
+        :root {
+            --font-scale: 1;
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-text: #ffffff;
+            --accent: #f59e0b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --border-color: #cbd5e1;
+            --focus-ring: #3b82f6;
+            --font-family: 'Lexend', 'Inter', sans-serif;
+        }
+
+        /* Tema Alto Contraste (Negro / Amarillo / Blanco) */
+        [data-theme="high-contrast"] {
+            --bg-main: #000000;
+            --bg-card: #121212;
+            --text-main: #ffffff;
+            --text-muted: #e2e8f0;
+            --primary: #facc15;
+            --primary-hover: #eab308;
+            --primary-text: #000000;
+            --accent: #38bdf8;
+            --success: #4ade80;
+            --error: #f87171;
+            --border-color: #facc15;
+            --focus-ring: #ffffff;
+        }
+
+        /* Tema Modo Oscuro Suave (Reduce fatiga visual) */
+        [data-theme="dark"] {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --primary-text: #0f172a;
+            --accent: #fbbf24;
+            --success: #22c55e;
+            --error: #ef4444;
+            --border-color: #334155;
+            --focus-ring: #38bdf8;
+        }
+
+        /* Tema Sepia / Crema (Ideal para dislexia y sensibilidad a la luz) */
+        [data-theme="sepia"] {
+            --bg-main: #fdf6e3;
+            --bg-card: #eee8d5;
+            --text-main: #073642;
+            --text-muted: #586e75;
+            --primary: #2aa198;
+            --primary-hover: #21827b;
+            --primary-text: #ffffff;
+            --accent: #cb4b16;
+            --success: #859900;
+            --error: #dc322f;
+            --border-color: #93a1a1;
+            --focus-ring: #cb4b16;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            font-size: calc(16px * var(--font-scale));
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        .dua-card {
+            background-color: var(--bg-card);
+            border: 3px solid var(--border-color);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .dua-btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-text);
+            border: 3px solid transparent;
+            font-weight: 800;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        .dua-btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .dua-btn-primary:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .dua-btn-outline {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 3px solid var(--border-color);
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .dua-btn-outline:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Anillo de enfoque visible para navegación por teclado */
+        *:focus-visible {
+            outline: 4px solid var(--focus-ring) !important;
+            outline-offset: 3px;
+        }
+
+        /* Escalado tipográfico proporcional */
+        .text-dynamic-sm { font-size: calc(0.875rem * var(--font-scale)); }
+        .text-dynamic-base { font-size: calc(1rem * var(--font-scale)); }
+        .text-dynamic-lg { font-size: calc(1.25rem * var(--font-scale)); }
+        .text-dynamic-xl { font-size: calc(1.5rem * var(--font-scale)); }
+        .text-dynamic-2xl { font-size: calc(2rem * var(--font-scale)); }
+        .text-dynamic-hero { font-size: calc(3.25rem * var(--font-scale)); }
+
+        /* Animación de pulso para micrófono activo */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .mic-listening {
+            animation: pulse-ring 1.5s infinite;
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            border-color: #ffffff !important;
+        }
+
+        /* Animaciones de retroalimentación */
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-success {
+            animation: bounce-short 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-error {
+            animation: shake 0.4s ease;
+        }
+
+        /* Ocultar flechas en input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- ENLACE SALTAR AL CONTENIDO (Accesibilidad Lectores de Pantalla) -->
+    <a href="#main-game" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 px-4 py-2 bg-yellow-400 text-black font-bold rounded-lg">
+        Saltar directamente al juego
+    </a>
+
+    <!-- BARRA SUPERIOR DE ACCESIBILIDAD UNIVERSAL (DUA) -->
+    <header class="w-full max-w-5xl mx-auto mb-6">
+        <div class="dua-card p-4 flex flex-col lg:flex-row items-center justify-between gap-4" role="region" aria-label="Panel de Accesibilidad Universal">
+            
+            <!-- Identidad del juego -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl font-extrabold" style="background-color: var(--primary); color: var(--primary-text);" aria-hidden="true">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div>
+                    <h1 class="text-dynamic-xl font-extrabold tracking-tight leading-tight">Multiplica DUA</h1>
+                    <p class="text-dynamic-sm opacity-80">Aprendizaje accesible para todos</p>
+                </div>
+            </div>
+
+            <!-- Controles de Accesibilidad (Representación) -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                
+                <!-- Control Tamaño de Letra -->
+                <div class="flex items-center gap-1 p-1 rounded-xl border-2" style="border-color: var(--border-color);" role="group" aria-label="Tamaño de letra">
+                    <button id="btn-font-dec" type="button" class="px-3 py-2 rounded-lg font-bold hover:opacity-80 min-w-[44px] min-h-[44px]" aria-label="Reducir tamaño de letra" title="Reducir letra">
+                        A-
+                    </button>
+                    <span id="font-size-label" class="px-2 font-bold text-dynamic-sm" aria-live="polite">100%</span>
+                    <button id="btn-font-inc" type="button" class="px-3 py-2 rounded-lg font-bold hover:opacity-80 min-w-[44px] min-h-[44px]" aria-label="Aumentar tamaño de letra" title="Aumentar letra">
+                        A+
+                    </button>
+                </div>
+
+                <!-- Selector de Contraste / Tema -->
+                <div class="flex items-center gap-2">
+                    <label for="theme-select" class="sr-only">Elegir tema de contraste</label>
+                    <select id="theme-select" class="dua-btn-outline px-3 py-2 rounded-xl text-dynamic-sm min-h-[48px] cursor-pointer" aria-label="Tema visual y contraste">
+                        <option value="default">🎨 Tema Claro</option>
+                        <option value="high-contrast">🌗 Alto Contraste</option>
+                        <option value="dark">🌙 Modo Oscuro</option>
+                        <option value="sepia">📖 Modo Lectura (Sepia)</option>
+                    </select>
+                </div>
+
+                <!-- Lectura en Voz Alta Automática -->
+                <button id="btn-auto-tts" type="button" aria-pressed="true" class="dua-btn-outline px-4 py-2 rounded-xl flex items-center gap-2 text-dynamic-sm min-h-[48px]" title="Activar o desactivar lectura automática en voz alta">
+                    <i id="tts-icon" class="fa-solid fa-volume-high text-lg"></i>
+                    <span id="tts-label">Voz Auto: SÍ</span>
+                </button>
+
+                <!-- Apoyo Visual (Matrices de puntos) -->
+                <button id="btn-visual-aid" type="button" aria-pressed="true" class="dua-btn-outline px-4 py-2 rounded-xl flex items-center gap-2 text-dynamic-sm min-h-[48px]" title="Mostrar ayuda visual con grupos de objetos">
+                    <i class="fa-solid fa-braille text-lg"></i>
+                    <span id="visual-label">Ayuda Visual: SÍ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL DEL JUEGO -->
+    <main id="main-game" class="w-full max-w-5xl mx-auto flex-grow flex flex-col gap-6">
+        
+        <!-- Selección de Tabla y Estadísticas (Implicación) -->
+        <section class="dua-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4" aria-label="Configuración de práctica y progreso">
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                <label for="table-select" class="font-bold text-dynamic-base">Tabla a practicar:</label>
+                <select id="table-select" class="dua-btn-outline px-4 py-2 rounded-xl text-dynamic-base min-h-[48px] cursor-pointer">
+                    <option value="all">Todas (1 al 10)</option>
+                    <option value="1">Tabla del 1</option>
+                    <option value="2">Tabla del 2</option>
+                    <option value="3">Tabla del 3</option>
+                    <option value="4">Tabla del 4</option>
+                    <option value="5">Tabla del 5</option>
+                    <option value="6">Tabla del 6</option>
+                    <option value="7">Tabla del 7</option>
+                    <option value="8">Tabla del 8</option>
+                    <option value="9">Tabla del 9</option>
+                    <option value="10">Tabla del 10</option>
+                </select>
+            </div>
+
+            <!-- Marcadores accesibles -->
+            <div class="flex items-center gap-4 sm:gap-6" role="status" aria-live="polite">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-star text-yellow-500 text-xl" aria-hidden="true"></i>
+                    <span class="font-bold text-dynamic-base">Aciertos: <span id="score-val" class="text-dynamic-lg font-extrabold">0</span></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-orange-500 text-xl" aria-hidden="true"></i>
+                    <span class="font-bold text-dynamic-base">Racha: <span id="streak-val" class="text-dynamic-lg font-extrabold">0</span></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TARJETA CENTRAL: PREGUNTA + APOYO VISUAL + RESPUESTAS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- COLUMNA IZQUIERDA: Representación de la Operación (5 columnas en escritorio) -->
+            <section class="lg:col-span-5 dua-card p-6 flex flex-col items-center justify-between text-center" aria-label="Pregunta matemática">
+                <div class="w-full flex justify-between items-center mb-2">
+                    <span class="text-dynamic-sm font-bold uppercase tracking-wider opacity-75">Operación</span>
+                    <!-- Botón repetir lectura en voz alta -->
+                    <button id="btn-read-now" type="button" class="dua-btn-outline px-3 py-2 rounded-xl flex items-center gap-2 text-dynamic-sm min-h-[44px]" aria-label="Escuchar la pregunta de nuevo">
+                        <i class="fa-solid fa-ear-listen"></i>
+                        <span>Escuchar</span>
+                    </button>
+                </div>
+
+                <!-- Operación gigante y clara -->
+                <div id="question-box" class="my-4 py-6 px-4 w-full rounded-2xl border-2 border-dashed flex flex-col items-center justify-center" style="border-color: var(--border-color);">
+                    <div id="question-text" class="text-dynamic-hero font-extrabold tracking-wide" aria-live="assertive">
+                        3 × 4 = ?
+                    </div>
+                    <p id="question-words" class="text-dynamic-base mt-2 opacity-80 font-semibold">
+                        Tres veces cuatro
+                    </p>
+                </div>
+
+                <!-- Representación Visual Manipulativa (DUA: Múltiples medios de representación) -->
+                <div id="visual-aid-container" class="w-full mt-2 p-3 rounded-xl border-2" style="border-color: var(--border-color);" aria-label="Representación visual de grupos">
+                    <p id="visual-aid-caption" class="text-dynamic-sm font-bold mb-2 opacity-80">3 grupos de 4 elementos:</p>
+                    <div id="visual-grid" class="flex flex-wrap justify-center gap-2 max-h-48 overflow-y-auto p-1">
+                        <!-- Generado dinámicamente por JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMNA DERECHA: Múltiples Formas de Acción y Expresión (7 columnas en escritorio) -->
+            <section class="lg:col-span-7 dua-card p-6 flex flex-col justify-between gap-5" aria-label="Modos de respuesta">
+                
+                <!-- Selector de Modo de Respuesta (Tabs Accesibles) -->
+                <div>
+                    <h2 class="text-dynamic-base font-bold mb-3">Elige cómo quieres responder:</h2>
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3" role="tablist" aria-label="Formas de responder">
+                        <button id="tab-buttons" role="tab" aria-selected="true" aria-controls="panel-buttons" class="dua-btn-primary py-3 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-2 text-dynamic-sm min-h-[56px]">
+                            <i class="fa-solid fa-hand-pointer text-lg"></i>
+                            <span>Botones</span>
+                        </button>
+                        <button id="tab-keyboard" role="tab" aria-selected="false" aria-controls="panel-keyboard" class="dua-btn-outline py-3 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-2 text-dynamic-sm min-h-[56px]">
+                            <i class="fa-solid fa-keyboard text-lg"></i>
+                            <span>Escribir</span>
+                        </button>
+                        <button id="tab-voice" role="tab" aria-selected="false" aria-controls="panel-voice" class="dua-btn-outline py-3 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-2 text-dynamic-sm min-h-[56px]">
+                            <i class="fa-solid fa-microphone text-lg"></i>
+                            <span>Por Voz</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ÁREA DE RETROALIMENTACIÓN INMEDIATA (Live Region) -->
+                <div id="feedback-banner" role="status" aria-live="assertive" class="hidden p-4 rounded-xl border-3 font-bold text-dynamic-lg text-center flex items-center justify-center gap-3">
+                    <i id="feedback-icon" class="fa-solid fa-circle-check text-2xl"></i>
+                    <span id="feedback-message">¡Excelente trabajo!</span>
+                </div>
+
+                <!-- MODO 1: BOTONES GRANDES TÁCTILES -->
+                <div id="panel-buttons" role="tabpanel" aria-labelledby="tab-buttons" class="flex-grow flex flex-col justify-center">
+                    <p class="text-dynamic-sm opacity-80 mb-3 text-center">Toca o haz clic en el resultado correcto:</p>
+                    <div id="options-grid" class="grid grid-cols-2 gap-4">
+                        <!-- 4 Botones grandes generados por JS -->
+                    </div>
+                </div>
+
+                <!-- MODO 2: ESCRIBIR EL NÚMERO (Teclado físico o teclado numérico en pantalla) -->
+                <div id="panel-keyboard" role="tabpanel" aria-labelledby="tab-keyboard" class="hidden flex-grow flex flex-col items-center justify-center gap-4">
+                    <label for="number-input" class="text-dynamic-base font-bold text-center">Escribe tu respuesta y presiona Comprobar:</label>
+                    
+                    <div class="flex w-full max-w-md gap-3">
+                        <input id="number-input" type="number" inputmode="numeric" placeholder="?" class="w-full text-center text-dynamic-2xl font-extrabold py-3 px-4 rounded-xl border-3 bg-transparent focus:outline-none" style="border-color: var(--primary); color: var(--text-main);" aria-label="Escribe el número del resultado">
+                        <button id="btn-submit-input" type="button" class="dua-btn-primary px-6 py-3 rounded-xl text-dynamic-lg min-h-[60px]">
+                            Comprobar
+                        </button>
+                    </div>
+
+                    <!-- Teclado numérico accesible en pantalla (para usuarios sin teclado físico o movilidad reducida) -->
+                    <div class="grid grid-cols-5 gap-2 w-full max-w-md mt-2" aria-label="Teclado numérico en pantalla">
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="1">1</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="2">2</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="3">3</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="4">4</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="5">5</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="6">6</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="7">7</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="8">8</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="9">9</button>
+                        <button type="button" class="numpad-btn dua-btn-outline py-3 rounded-xl text-dynamic-lg font-extrabold min-h-[52px]" data-val="0">0</button>
+                        <button type="button" id="numpad-clear" class="col-span-5 dua-btn-outline py-2 rounded-xl text-dynamic-base font-bold min-h-[48px]">
+                            <i class="fa-solid fa-delete-left mr-2"></i> Borrar número
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODO 3: RECONOCIMIENTO DE VOZ (Web Speech API) -->
+                <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" class="hidden flex-grow flex flex-col items-center justify-center text-center gap-4 py-4">
+                    <p id="voice-instructions" class="text-dynamic-base font-semibold max-w-md">
+                        Presiona el botón del micrófono y di el número en voz alta (por ejemplo: <strong>"doce"</strong>).
+                    </p>
+
+                    <button id="btn-mic" type="button" class="dua-btn-primary w-28 h-28 rounded-full flex flex-col items-center justify-center gap-1 shadow-lg" aria-label="Activar micrófono para responder con la voz">
+                        <i class="fa-solid fa-microphone text-4xl"></i>
+                        <span id="mic-btn-text" class="text-xs font-extrabold uppercase">Hablar</span>
+                    </button>
+
+                    <div id="voice-status-box" class="p-3 rounded-xl border-2 w-full max-w-md min-h-[56px] flex items-center justify-center" style="border-color: var(--border-color);" aria-live="polite">
+                        <span id="voice-transcript" class="text-dynamic-base opacity-80">Esperando tu voz...</span>
+                    </div>
+                </div>
+
+                <!-- Botón Siguiente Pregunta / Saltar -->
+                <div class="flex justify-end pt-2 border-t-2" style="border-color: var(--border-color);">
+                    <button id="btn-next" type="button" class="dua-btn-outline px-5 py-3 rounded-xl flex items-center gap-2 text-dynamic-base min-h-[50px]">
+                        <span>Siguiente pregunta</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="w-full max-w-5xl mx-auto mt-6 text-center text-dynamic-sm opacity-75">
+        <p>Diseñado bajo los principios del <strong>Diseño Universal para el Aprendizaje (DUA)</strong> • Navegable con teclado, ratón, pantalla táctil y voz.</p>
+    </footer>
+
+    <!-- LÓGICA DEL JUEGO Y ACCESIBILIDAD -->
+    <script>
+        /**
+         * Estado Global de la Aplicación
+         */
+        const state = {
+            factorA: 3,
+            factorB: 4,
+            correctAnswer: 12,
+            selectedTable: 'all',
+            score: 0,
+            streak: 0,
+            fontScale: 1,
+            autoTTS: true,
+            visualAid: true,
+            inputMode: 'buttons', // 'buttons' | 'keyboard' | 'voice'
+            isListening: false,
+            questionAnswered: false
+        };
+
+        // Diccionario de números en español para reconocimiento de voz robusto
+        const spanishNumbers = {
+            'cero': 0, 'uno': 1, 'una': 1, 'dos': 2, 'tres': 3, 'cuatro': 4, 'cinco': 5,
+            'seis': 6, 'siete': 7, 'ocho': 8, 'nueve': 9, 'diez': 10,
+            'once': 11, 'doce': 12, 'trece': 13, 'catorce': 14, 'quince': 15,
+            'dieciséis': 16, 'dieciseis': 16, 'diecisiete': 17, 'dieciocho': 18, 'diecinueve': 19,
+            'veinte': 20, 'veintiuno': 21, 'veintidós': 22, 'veintidos': 22, 'veintitrés': 23, 'veintitres': 23,
+            'veinticuatro': 24, 'veinticinco': 25, 'veintiséis': 26, 'veintiseis': 26, 'veintisiete': 27,
+            'veintiocho': 28, 'veintinueve': 29, 'treinta': 30, 'treinta y uno': 31, 'treinta y dos': 32,
+            'treinta y tres': 33, 'treinta y cuatro': 34, 'treinta y cinco': 35, 'treinta y seis': 36,
+            'cuarenta': 40, 'cuarenta y dos': 42, 'cuarenta y cinco': 45, 'cuarenta y ocho': 48, 'cuarenta y nueve': 49,
+            'cincuenta': 50, 'cincuenta y cuatro': 54, 'cincuenta y seis': 56,
+            'sesenta': 60, 'sesenta y tres': 63, 'sesenta y cuatro': 64,
+            'setenta': 70, 'setenta y dos': 72,
+            'ochenta': 80, 'ochenta y uno': 81,
+            'noventa': 90, 'cien': 100
+        };
+
+        // Nombres de números del 1 al 10 para lectura natural
+        const numberNames = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+
+        // Referencias DOM
+        const dom = {
+            themeSelect: document.getElementById('theme-select'),
+            btnFontInc: document.getElementById('btn-font-inc'),
+            btnFontDec: document.getElementById('btn-font-dec'),
+            fontSizeLabel: document.getElementById('font-size-label'),
+            btnAutoTTS: document.getElementById('btn-auto-tts'),
+            ttsIcon: document.getElementById('tts-icon'),
+            ttsLabel: document.getElementById('tts-label'),
+            btnVisualAid: document.getElementById('btn-visual-aid'),
+            visualLabel: document.getElementById('visual-label'),
+            visualContainer: document.getElementById('visual-aid-container'),
+            visualCaption: document.getElementById('visual-aid-caption'),
+            visualGrid: document.getElementById('visual-grid'),
+            tableSelect: document.getElementById('table-select'),
+            scoreVal: document.getElementById('score-val'),
+            streakVal: document.getElementById('streak-val'),
+            questionText: document.getElementById('question-text'),
+            questionWords: document.getElementById('question-words'),
+            btnReadNow: document.getElementById('btn-read-now'),
+            feedbackBanner: document.getElementById('feedback-banner'),
+            feedbackIcon: document.getElementById('feedback-icon'),
+            feedbackMessage: document.getElementById('feedback-message'),
+            // Tabs
+            tabButtons: document.getElementById('tab-buttons'),
+            tabKeyboard: document.getElementById('tab-keyboard'),
+            tabVoice: document.getElementById('tab-voice'),
+            panelButtons: document.getElementById('panel-buttons'),
+            panelKeyboard: document.getElementById('panel-keyboard'),
+            panelVoice: document.getElementById('panel-voice'),
+            // Inputs
+            optionsGrid: document.getElementById('options-grid'),
+            numberInput: document.getElementById('number-input'),
+            btnSubmitInput: document.getElementById('btn-submit-input'),
+            numpadClear: document.getElementById('numpad-clear'),
+            btnMic: document.getElementById('btn-mic'),
+            micBtnText: document.getElementById('mic-btn-text'),
+            voiceTranscript: document.getElementById('voice-transcript'),
+            voiceInstructions: document.getElementById('voice-instructions'),
+            btnNext: document.getElementById('btn-next')
+        };
+
+        /**
+         * Síntesis de Voz (Text-to-Speech) Accesible
+         */
+        function speak(text, force = false) {
+            if (!('speechSynthesis' in window)) return;
+            if (!state.autoTTS && !force) return;
+
+            window.speechSynthesis.cancel(); // Detener lecturas previas
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.95; // Velocidad ligeramente pausada para mayor comprensión
+            utterance.pitch = 1.05;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /**
+         * Efectos de sonido sintetizados (Web Audio API - sin archivos externos)
+         */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // Do5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12); // Mi5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.24); // Sol5
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'error') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(185, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }
+            } catch (e) {
+                console.warn('AudioContext no disponible:', e);
+            }
+        }
+
+        /**
+         * Generador de Preguntas y Opciones
+         */
+        function generateQuestion() {
+            state.questionAnswered = false;
+            hideFeedback();
+
+            // Determinar factores
+            if (state.selectedTable === 'all') {
+                state.factorA = Math.floor(Math.random() * 10) + 1;
+            } else {
+                state.factorA = parseInt(state.selectedTable, 10);
+            }
+            state.factorB = Math.floor(Math.random() * 10) + 1;
+            state.correctAnswer = state.factorA * state.factorB;
+
+            // Actualizar texto de la pregunta
+            dom.questionText.textContent = `${state.factorA} × ${state.factorB} = ?`;
+            const phrase = `¿Cuánto es ${numberNames[state.factorA]} por ${numberNames[state.factorB]}?`;
+            dom.questionWords.textContent = `${capitalize(numberNames[state.factorA])} veces ${numberNames[state.factorB]}`;
+
+            // Actualizar apoyo visual (matrices de puntos agrupados)
+            renderVisualAid();
+
+            // Generar 4 opciones para botones táctiles
+            renderOptionButtons();
+
+            // Limpiar campos de teclado y voz
+            dom.numberInput.value = '';
+            dom.voiceTranscript.textContent = 'Esperando tu voz...';
+
+            // Lectura automática si está activada
+            speak(phrase);
+
+            // Enfocar input si está en modo teclado
+            if (state.inputMode === 'keyboard') {
+                setTimeout(() => dom.numberInput.focus(), 100);
+            }
+        }
+
+        /**
+         * Renderiza grupos visuales de objetos (DUA: Representación concreta)
+         */
+        function renderVisualAid() {
+            dom.visualGrid.innerHTML = '';
+            dom.visualCaption.textContent = `${state.factorA} ${state.factorA === 1 ? 'grupo' : 'grupos'} de ${state.factorB} ${state.factorB === 1 ? 'elemento' : 'elementos'}:`;
+
+            for (let g = 0; g < state.factorA; g++) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'p-2 rounded-lg border-2 flex flex-wrap gap-1 justify-center items-center';
+                groupDiv.style.borderColor = 'var(--primary)';
+                groupDiv.style.backgroundColor = 'var(--bg-main)';
+                groupDiv.setAttribute('aria-hidden', 'true');
+
+                for (let item = 0; item < state.factorB; item++) {
+                    const dot = document.createElement('span');
+                    dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full inline-block';
+                    dot.style.backgroundColor = 'var(--accent)';
+                    groupDiv.appendChild(dot);
+                }
+                dom.visualGrid.appendChild(groupDiv);
+            }
+        }
+
+        /**
+         * Genera 4 botones grandes con distractores pedagógicos plausibles
+         */
+        function renderOptionButtons() {
+            const options = new Set([state.correctAnswer]);
+
+            // Generar distractores inteligentes (ej. respuesta +/- factor, o suma en vez de multiplicación)
+            const candidates = [
+                state.correctAnswer + state.factorA,
+                Math.max(1, state.correctAnswer - state.factorA),
+                state.correctAnswer + state.factorB,
+                state.factorA + state.factorB,
+                state.correctAnswer + 2,
+                Math.max(1, state.correctAnswer - 2)
+            ];
+
+            for (const cand of candidates) {
+                if (options.size < 4 && cand !== state.correctAnswer && cand > 0) {
+                    options.add(cand);
+                }
+            }
+
+            while (options.size < 4) {
+                const randomOpt = Math.floor(Math.random() * 90) + 1;
+                options.add(randomOpt);
+            }
+
+            // Mezclar opciones
+            const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+
+            dom.optionsGrid.innerHTML = '';
+            shuffled.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dua-btn-outline py-5 px-4 rounded-2xl text-dynamic-2xl font-extrabold min-h-[80px] flex items-center justify-center shadow-sm';
+                btn.textContent = opt;
+                btn.setAttribute('aria-label', `Opción ${idx + 1}: ${opt}`);
+                btn.addEventListener('click', () => checkAnswer(opt, btn));
+                dom.optionsGrid.appendChild(btn);
+            });
+        }
+
+        /**
+         * Validación de Respuesta y Retroalimentación Multimodal
+         */
+        function checkAnswer(userValue, buttonElement = null) {
+            if (isNaN(userValue) || userValue === null || userValue === '') return;
+
+            const numericAnswer = parseInt(userValue, 10);
+
+            if (numericAnswer === state.correctAnswer) {
+                // ¡ACIERTO!
+                if (!state.questionAnswered) {
+                    state.score++;
+                    state.streak++;
+                    state.questionAnswered = true;
+                }
+                updateStats();
+                playTone('success');
+
+                dom.questionText.textContent = `${state.factorA} × ${state.factorB} = ${state.correctAnswer}`;
+                showFeedback(true, `¡Muy bien! ${state.factorA} por ${state.factorB} es ${state.correctAnswer}.`);
+                speak(`¡Excelente! ${numberNames[state.factorA]} por ${numberNames[state.factorB]} es ${state.correctAnswer}.`, true);
+
+                if (buttonElement) {
+                    buttonElement.style.backgroundColor = 'var(--success)';
+                    buttonElement.style.color = '#ffffff';
+                    buttonElement.style.borderColor = 'var(--success)';
+                    buttonElement.classList.add('animate-success');
+                }
+
+                // Avanzar automáticamente tras 2.4 segundos para fluidez
+                setTimeout(() => {
+                    if (state.questionAnswered) generateQuestion();
+                }, 2600);
+
+            } else {
+                // ERROR (Retroalimentación amable e inclusiva, sin penalización frustrante)
+                state.streak = 0;
+                updateStats();
+                playTone('error');
+
+                showFeedback(false, `Casi... ${numericAnswer} no es correcto. ¡Inténtalo otra vez!`);
+                speak(`Casi. ${numericAnswer} no es el resultado. Inténtalo de nuevo.`, true);
+
+                if (buttonElement) {
+                    buttonElement.style.backgroundColor = 'var(--error)';
+                    buttonElement.style.color = '#ffffff';
+                    buttonElement.classList.add('animate-error');
+                    setTimeout(() => buttonElement.classList.remove('animate-error'), 500);
+                }
+            }
+        }
+
+        function showFeedback(isSuccess, message) {
+            dom.feedbackBanner.classList.remove('hidden');
+            dom.feedbackMessage.textContent = message;
+
+            if (isSuccess) {
+                dom.feedbackBanner.style.backgroundColor = 'var(--success)';
+                dom.feedbackBanner.style.color = '#ffffff';
+                dom.feedbackBanner.style.borderColor = '#ffffff';
+                dom.feedbackIcon.className = 'fa-solid fa-circle-check text-2xl';
+            } else {
+                dom.feedbackBanner.style.backgroundColor = 'var(--error)';
+                dom.feedbackBanner.style.color = '#ffffff';
+                dom.feedbackBanner.style.borderColor = '#ffffff';
+                dom.feedbackIcon.className = 'fa-solid fa-circle-exclamation text-2xl';
+            }
+        }
+
+        function hideFeedback() {
+            dom.feedbackBanner.classList.add('hidden');
+        }
+
+        function updateStats() {
+            dom.scoreVal.textContent = state.score;
+            dom.streakVal.textContent = state.streak;
+        }
+
+        /**
+         * Configuración de Reconocimiento de Voz (Web Speech API)
+         */
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 3;
+
+            recognition.onstart = () => {
+                state.isListening = true;
+                dom.btnMic.classList.add('mic-listening');
+                dom.micBtnText.textContent = 'Oyendo...';
+                dom.voiceTranscript.textContent = '🎙️ Te escucho, di el número...';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                dom.voiceTranscript.textContent = `Escuché: "${transcript}"`;
+
+                const extractedNumber = parseSpokenNumber(transcript);
+                if (extractedNumber !== null) {
+                    checkAnswer(extractedNumber);
+                } else {
+                    showFeedback(false, `Escuché "${transcript}", pero no reconocí un número. Intenta decir solo el número.`);
+                    speak('No pude entender el número. Intenta decirlo de nuevo.', true);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                state.isListening = false;
+                dom.btnMic.classList.remove('mic-listening');
+                dom.micBtnText.textContent = 'Hablar';
+                if (event.error === 'not-allowed') {
+                    dom.voiceTranscript.textContent = '⚠️ Permiso de micrófono denegado en el navegador.';
+                } else {
+                    dom.voiceTranscript.textContent = 'No se detectó voz. Pulsa el botón e inténtalo de nuevo.';
+                }
+            };
+
+            recognition.onend = () => {
+                state.isListening = false;
+                dom.btnMic.classList.remove('mic-listening');
+                dom.micBtnText.textContent = 'Hablar';
+            };
+        } else {
+            // Si el navegador no soporta reconocimiento de voz
+            dom.btnMic.disabled = true;
+            dom.btnMic.classList.add('opacity-50', 'cursor-not-allowed');
+            dom.voiceInstructions.textContent = 'Tu navegador actual no soporta reconocimiento de voz. Puedes usar los botones grandes o el teclado.';
+        }
+
+        /**
+         * Convierte texto hablado ("veinticuatro" o "24") a entero
+         */
+        function parseSpokenNumber(text) {
+            // 1. Buscar dígitos directos en el texto
+            const digitMatch = text.match(/\d+/);
+            if (digitMatch) {
+                return parseInt(digitMatch[0], 10);
+            }
+
+            // 2. Limpiar signos de puntuación y buscar en diccionario español
+            const cleanText = text.replace(/[.,!?¿¡]/g, '').trim();
+            if (spanishNumbers.hasOwnProperty(cleanText)) {
+                return spanishNumbers[cleanText];
+            }
+
+            // 3. Buscar coincidencia parcial de palabras clave
+            for (const [word, val] of Object.entries(spanishNumbers)) {
+                if (cleanText.includes(word)) {
+                    return val;
+                }
+            }
+
+            return null;
+        }
+
+        /**
+         * Gestión de Pestañas (Modos de Respuesta)
+         */
+        function switchInputMode(mode) {
+            state.inputMode = mode;
+
+            // Actualizar estilos y atributos ARIA de tabs
+            const tabs = [
+                { id: 'buttons', btn: dom.tabButtons, panel: dom.panelButtons },
+                { id: 'keyboard', btn: dom.tabKeyboard, panel: dom.panelKeyboard },
+                { id: 'voice', btn: dom.tabVoice, panel: dom.panelVoice }
+            ];
+
+            tabs.forEach(item => {
+                const isActive = item.id === mode;
+                item.btn.setAttribute('aria-selected', isActive);
+                if (isActive) {
+                    item.btn.className = 'dua-btn-primary py-3 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-2 text-dynamic-sm min-h-[56px]';
+                    item.panel.classList.remove('hidden');
+                } else {
+                    item.btn.className = 'dua-btn-outline py-3 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-2 text-dynamic-sm min-h-[56px]';
+                    item.panel.classList.add('hidden');
+                }
+            });
+
+            if (mode === 'keyboard') {
+                dom.numberInput.focus();
+            }
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        /**
+         * Event Listeners de Controles de Accesibilidad (DUA)
+         */
+        // Cambio de tema / contraste
+        dom.themeSelect.addEventListener('change', (e) => {
+            const theme = e.target.value;
+            if (theme === 'default') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+        });
+
+        // Tamaño de letra (+ / -)
+        dom.btnFontInc.addEventListener('click', () => {
+            if (state.fontScale < 1.35) {
+                state.fontScale = Math.round((state.fontScale + 0.1) * 10) / 10;
+                document.documentElement.style.setProperty('--font-scale', state.fontScale);
+                dom.fontSizeLabel.textContent = `${Math.round(state.fontScale * 100)}%`;
+            }
+        });
+
+        dom.btnFontDec.addEventListener('click', () => {
+            if (state.fontScale > 0.8) {
+                state.fontScale = Math.round((state.fontScale - 0.1) * 10) / 10;
+                document.documentElement.style.setProperty('--font-scale', state.fontScale);
+                dom.fontSizeLabel.textContent = `${Math.round(state.fontScale * 100)}%`;
+            }
+        });
+
+        // Activar / Desactivar Lectura Automática en Voz Alta
+        dom.btnAutoTTS.addEventListener('click', () => {
+            state.autoTTS = !state.autoTTS;
+            dom.btnAutoTTS.setAttribute('aria-pressed', state.autoTTS);
+            dom.ttsLabel.textContent = state.autoTTS ? 'Voz Auto: SÍ' : 'Voz Auto: NO';
+            dom.ttsIcon.className = state.autoTTS ? 'fa-solid fa-volume-high text-lg' : 'fa-solid fa-volume-xmark text-lg';
+            if (state.autoTTS) {
+                speak('Lectura automática activada', true);
+            } else {
+                window.speechSynthesis.cancel();
+            }
+        });
+
+        // Mostrar / Ocultar Ayuda Visual
+        dom.btnVisualAid.addEventListener('click', () => {
+            state.visualAid = !state.visualAid;
+            dom.btnVisualAid.setAttribute('aria-pressed', state.visualAid);
+            dom.visualLabel.textContent = state.visualAid ? 'Ayuda Visual: SÍ' : 'Ayuda Visual: NO';
+            if (state.visualAid) {
+                dom.visualContainer.classList.remove('hidden');
+            } else {
+                dom.visualContainer.classList.add('hidden');
+            }
+        });
+
+        // Botón escuchar pregunta manualmente
+        dom.btnReadNow.addEventListener('click', () => {
+            const phrase = `¿Cuánto es ${numberNames[state.factorA]} por ${numberNames[state.factorB]}?`;
+            speak(phrase, true);
+        });
+
+        // Selector de tabla
+        dom.tableSelect.addEventListener('change', (e) => {
+            state.selectedTable = e.target.value;
+            generateQuestion();
+        });
+
+        // Cambio de modos de respuesta
+        dom.tabButtons.addEventListener('click', () => switchInputMode('buttons'));
+        dom.tabKeyboard.addEventListener('click', () => switchInputMode('keyboard'));
+        dom.tabVoice.addEventListener('click', () => switchInputMode('voice'));
+
+        // Eventos Modo Teclado
+        dom.btnSubmitInput.addEventListener('click', () => {
+            checkAnswer(dom.numberInput.value);
+        });
+
+        dom.numberInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer(dom.numberInput.value);
+            }
+        });
+
+        document.querySelectorAll('.numpad-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (dom.numberInput.value.length < 3) {
+                    dom.numberInput.value += btn.dataset.val;
+                }
+            });
+        });
+
+        dom.numpadClear.addEventListener('click', () => {
+            dom.numberInput.value = dom.numberInput.value.slice(0, -1);
+        });
+
+        // Evento Modo Voz
+        dom.btnMic.addEventListener('click', () => {
+            if (!recognition) return;
+            if (state.isListening) {
+                recognition.stop();
+            } else {
+                window.speechSynthesis.cancel(); // Evitar que el micrófono escuche la propia voz del sistema
+                recognition.start();
+            }
+        });
+
+        // Siguiente pregunta
+        dom.btnNext.addEventListener('click', () => {
+            generateQuestion();
+        });
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            generateQuestion();
+        });
+    </script>
+</body>
+</html>
+```
